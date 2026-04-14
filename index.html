@@ -3,220 +3,135 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Neon Tic Tac Toe</title>
+<title>Halal Business Tycoon</title>
 
 <style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family: Arial, Helvetica, sans-serif;
-}
-
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif;}
 body{
-    height:100vh;
-    background: radial-gradient(circle at top left,#1a0040,#000428);
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    color:white;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
 }
-
-/* Start Screen */
-#startScreen{
-    text-align:center;
+.screen{text-align:center;width:95%;max-width:500px;}
+button{
+padding:12px 25px;
+margin:10px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+background:linear-gradient(45deg,#00c9ff,#92fe9d);
+color:black;
+font-weight:bold;
 }
-
-#startBtn{
-    padding:15px 40px;
-    font-size:20px;
-    border:none;
-    border-radius:30px;
-    cursor:pointer;
-    background: linear-gradient(45deg,#00f2ff,#ff00ea);
-    color:white;
-    box-shadow:0 0 20px #00f2ff;
-    transition:0.3s;
+.card{
+background:rgba(255,255,255,0.1);
+padding:15px;
+margin:10px 0;
+border-radius:10px;
 }
-
-#startBtn:hover{
-    transform:scale(1.1);
-}
-
-/* Game Container */
-#game{
-    display:none;
-    text-align:center;
-}
-
-h2{
-    margin-bottom:20px;
-    font-weight:normal;
-}
-
-.board{
-    width:90vw;
-    max-width:350px;
-    height:90vw;
-    max-height:350px;
-    display:grid;
-    grid-template-columns: repeat(3,1fr);
-    grid-template-rows: repeat(3,1fr);
-    gap:5px;
-    margin:auto;
-}
-
-.cell{
-    background:rgba(255,255,255,0.05);
-    border:2px solid rgba(255,0,255,0.4);
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    font-size:8vw;
-    max-font-size:60px;
-    cursor:pointer;
-    border-radius:10px;
-    transition:0.3s;
-}
-
-.cell:hover{
-    background:rgba(255,255,255,0.1);
-}
-
-.O{
-    color:#00f2ff;
-    text-shadow:0 0 15px #00f2ff;
-}
-
-.X{
-    color:#ff006e;
-    text-shadow:0 0 15px #ff006e;
-}
-
-#winner{
-    margin-top:20px;
-    font-size:20px;
-}
-
-#restartBtn{
-    margin-top:15px;
-    padding:10px 25px;
-    border:none;
-    border-radius:20px;
-    cursor:pointer;
-    background:#ff00ea;
-    color:white;
-    box-shadow:0 0 15px #ff00ea;
-}
+h1{margin-bottom:20px;}
+.stat{margin:5px 0;}
 </style>
 </head>
-
 <body>
 
-<!-- Start Screen -->
-<div id="startScreen">
-    <h1 style="margin-bottom:20px;">Tic Tac Toe</h1>
-    <button id="startBtn">Start Game</button>
+<div id="startScreen" class="screen">
+<h1>🕌 Halal Business Tycoon</h1>
+<button onclick="startGame()">Start Business Journey</button>
 </div>
 
-<!-- Game Screen -->
-<div id="game">
-    <h2>O (Player) vs X (Computer)</h2>
-    <div class="board" id="board"></div>
-    <div id="winner"></div>
-    <button id="restartBtn">Restart</button>
+<div id="gameScreen" class="screen" style="display:none;">
+<h2>Your Empire</h2>
+<div class="stat">💰 Money: $<span id="money">100</span></div>
+<div class="stat">📈 Income/sec: $<span id="income">0</span></div>
+
+<div class="card">
+<h3>🍔 Halal Food Shop</h3>
+<p>Cost: $50 | Earn: $5/sec</p>
+<button onclick="buyBusiness('food')">Buy / Upgrade</button>
+</div>
+
+<div class="card">
+<h3>👕 Islamic Clothing Store</h3>
+<p>Cost: $150 | Earn: $15/sec</p>
+<button onclick="buyBusiness('clothing')">Buy / Upgrade</button>
+</div>
+
+<div class="card">
+<h3>🏢 Halal Super Market</h3>
+<p>Cost: $500 | Earn: $50/sec</p>
+<button onclick="buyBusiness('market')">Buy / Upgrade</button>
+</div>
+
+<div id="event" style="margin-top:15px;color:#ffd700;"></div>
+
 </div>
 
 <script>
-const startBtn = document.getElementById("startBtn");
-const startScreen = document.getElementById("startScreen");
-const game = document.getElementById("game");
-const board = document.getElementById("board");
-const winnerText = document.getElementById("winner");
-const restartBtn = document.getElementById("restartBtn");
+let money=100;
+let income=0;
 
-let cells = [];
-let currentPlayer = "O";
-let gameActive = true;
+let businesses={
+food:{level:0,baseCost:50,baseIncome:5},
+clothing:{level:0,baseCost:150,baseIncome:15},
+market:{level:0,baseCost:500,baseIncome:50}
+};
 
-startBtn.onclick = () => {
-    startScreen.style.display = "none";
-    game.style.display = "block";
-    createBoard();
+function startGame(){
+document.getElementById("startScreen").style.display="none";
+document.getElementById("gameScreen").style.display="block";
+setInterval(generateIncome,1000);
+setInterval(randomEvent,10000);
 }
 
-restartBtn.onclick = () => {
-    board.innerHTML="";
-    winnerText.innerText="";
-    gameActive = true;
-    currentPlayer="O";
-    createBoard();
+function buyBusiness(type){
+let biz=businesses[type];
+let cost=biz.baseCost*(biz.level+1);
+
+if(money>=cost){
+money-=cost;
+biz.level++;
+income+=biz.baseIncome;
+updateUI();
+}else{
+alert("Not enough money!");
+}
 }
 
-function createBoard(){
-    cells=[];
-    for(let i=0;i<9;i++){
-        const cell=document.createElement("div");
-        cell.classList.add("cell");
-        cell.dataset.index=i;
-        cell.addEventListener("click",handleClick);
-        board.appendChild(cell);
-        cells.push("");
-    }
+function generateIncome(){
+money+=income;
+updateUI();
 }
 
-function handleClick(e){
-    const index=e.target.dataset.index;
-    if(cells[index]!=="" || !gameActive) return;
+function randomEvent(){
+let chance=Math.random();
 
-    makeMove(index,"O");
-    if(checkWin("O")){
-        winnerText.innerText="Player Wins!";
-        gameActive=false;
-        return;
-    }
-
-    if(!cells.includes("")){
-        winnerText.innerText="Draw!";
-        gameActive=false;
-        return;
-    }
-
-    setTimeout(computerMove,500);
+if(chance<0.3){
+let bonus=50;
+money+=bonus;
+showEvent("✨ Barakah! You received $" + bonus);
+}
+else if(chance>0.8){
+let loss=30;
+money=Math.max(0,money-loss);
+showEvent("⚠ Unexpected expense! Lost $" + loss);
+}
+updateUI();
 }
 
-function computerMove(){
-    let empty=cells.map((val,i)=> val==="" ? i : null).filter(v=>v!==null);
-    let randomIndex=empty[Math.floor(Math.random()*empty.length)];
-    makeMove(randomIndex,"X");
-
-    if(checkWin("X")){
-        winnerText.innerText="Computer Wins!";
-        gameActive=false;
-        return;
-    }
-
-    if(!cells.includes("")){
-        winnerText.innerText="Draw!";
-        gameActive=false;
-    }
+function showEvent(text){
+let eventDiv=document.getElementById("event");
+eventDiv.innerText=text;
+setTimeout(()=>eventDiv.innerText="",4000);
 }
 
-function makeMove(index,player){
-    cells[index]=player;
-    board.children[index].innerText=player;
-    board.children[index].classList.add(player);
-}
-
-function checkWin(player){
-    const winPatterns=[
-        [0,1,2],[3,4,5],[6,7,8],
-        [0,3,6],[1,4,7],[2,5,8],
-        [0,4,8],[2,4,6]
-    ];
-    return winPatterns.some(pattern=>{
-        return pattern.every(i=>cells[i]===player);
-    });
+function updateUI(){
+document.getElementById("money").innerText=money;
+document.getElementById("income").innerText=income;
 }
 </script>
 

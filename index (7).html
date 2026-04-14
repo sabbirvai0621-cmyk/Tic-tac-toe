@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Tic Tac Toe</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body{
+    height:100vh;
+    background: radial-gradient(circle at top left,#1a0040,#000428);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+/* Start Screen */
+#startScreen{
+    text-align:center;
+}
+
+#startBtn{
+    padding:15px 40px;
+    font-size:20px;
+    border:none;
+    border-radius:30px;
+    cursor:pointer;
+    background: linear-gradient(45deg,#00f2ff,#ff00ea);
+    color:white;
+    box-shadow:0 0 20px #00f2ff;
+    transition:0.3s;
+}
+
+#startBtn:hover{
+    transform:scale(1.1);
+}
+
+/* Game Container */
+#game{
+    display:none;
+    text-align:center;
+}
+
+h2{
+    margin-bottom:20px;
+    font-weight:normal;
+}
+
+.board{
+    width:90vw;
+    max-width:350px;
+    height:90vw;
+    max-height:350px;
+    display:grid;
+    grid-template-columns: repeat(3,1fr);
+    grid-template-rows: repeat(3,1fr);
+    gap:5px;
+    margin:auto;
+}
+
+.cell{
+    background:rgba(255,255,255,0.05);
+    border:2px solid rgba(255,0,255,0.4);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:8vw;
+    max-font-size:60px;
+    cursor:pointer;
+    border-radius:10px;
+    transition:0.3s;
+}
+
+.cell:hover{
+    background:rgba(255,255,255,0.1);
+}
+
+.O{
+    color:#00f2ff;
+    text-shadow:0 0 15px #00f2ff;
+}
+
+.X{
+    color:#ff006e;
+    text-shadow:0 0 15px #ff006e;
+}
+
+#winner{
+    margin-top:20px;
+    font-size:20px;
+}
+
+#restartBtn{
+    margin-top:15px;
+    padding:10px 25px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    background:#ff00ea;
+    color:white;
+    box-shadow:0 0 15px #ff00ea;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Start Screen -->
+<div id="startScreen">
+    <h1 style="margin-bottom:20px;">Tic Tac Toe</h1>
+    <button id="startBtn">Start Game</button>
+</div>
+
+<!-- Game Screen -->
+<div id="game">
+    <h2>O (Player) vs X (Computer)</h2>
+    <div class="board" id="board"></div>
+    <div id="winner"></div>
+    <button id="restartBtn">Restart</button>
+</div>
+
+<script>
+const startBtn = document.getElementById("startBtn");
+const startScreen = document.getElementById("startScreen");
+const game = document.getElementById("game");
+const board = document.getElementById("board");
+const winnerText = document.getElementById("winner");
+const restartBtn = document.getElementById("restartBtn");
+
+let cells = [];
+let currentPlayer = "O";
+let gameActive = true;
+
+startBtn.onclick = () => {
+    startScreen.style.display = "none";
+    game.style.display = "block";
+    createBoard();
+}
+
+restartBtn.onclick = () => {
+    board.innerHTML="";
+    winnerText.innerText="";
+    gameActive = true;
+    currentPlayer="O";
+    createBoard();
+}
+
+function createBoard(){
+    cells=[];
+    for(let i=0;i<9;i++){
+        const cell=document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.index=i;
+        cell.addEventListener("click",handleClick);
+        board.appendChild(cell);
+        cells.push("");
+    }
+}
+
+function handleClick(e){
+    const index=e.target.dataset.index;
+    if(cells[index]!=="" || !gameActive) return;
+
+    makeMove(index,"O");
+    if(checkWin("O")){
+        winnerText.innerText="Player Wins!";
+        gameActive=false;
+        return;
+    }
+
+    if(!cells.includes("")){
+        winnerText.innerText="Draw!";
+        gameActive=false;
+        return;
+    }
+
+    setTimeout(computerMove,500);
+}
+
+function computerMove(){
+    let empty=cells.map((val,i)=> val==="" ? i : null).filter(v=>v!==null);
+    let randomIndex=empty[Math.floor(Math.random()*empty.length)];
+    makeMove(randomIndex,"X");
+
+    if(checkWin("X")){
+        winnerText.innerText="Computer Wins!";
+        gameActive=false;
+        return;
+    }
+
+    if(!cells.includes("")){
+        winnerText.innerText="Draw!";
+        gameActive=false;
+    }
+}
+
+function makeMove(index,player){
+    cells[index]=player;
+    board.children[index].innerText=player;
+    board.children[index].classList.add(player);
+}
+
+function checkWin(player){
+    const winPatterns=[
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+    return winPatterns.some(pattern=>{
+        return pattern.every(i=>cells[i]===player);
+    });
+}
+</script>
+
+</body>
+</html>
